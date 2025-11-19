@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salon Maywan - Sistem Pemesanan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #8e44ad;
+            --secondary: #9b59b6;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--primary) !important;
+        }
+        
+        .sidebar {
+            min-height: calc(100vh - 56px);
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 0.75rem 1rem;
+            border-radius: 0.25rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 0.5rem;
+        }
+        
+        .card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+        }
+        
+        .badge-status {
+            font-size: 0.75rem;
+            padding: 0.35rem 0.65rem;
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+        }
+        
+        .dashboard-card {
+            transition: transform 0.2s;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .table-actions {
+            white-space: nowrap;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .page-title {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="login-page">
+        <div class="login-container">
+            <div class="text-center mb-4">
+                <h2 class="text-primary">Salon Maywan</h2>
+                <p class="text-muted">Sistem Pemesanan</p>
+            </div>
+            <form id="login-form">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" class="form-control" id="username" value="admin" required>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" value="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Login</button>
+            </form>
+            <div class="mt-3 text-center">
+                <p class="text-muted">Gunakan: admin / password</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="main-app" class="hidden">
+        <!-- Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">
+                    <i class="fas fa-spa me-2"></i>Salon Maywan
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle me-1"></i> Admin
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" id="logout-btn"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Sidebar -->
+                <div class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                    <div class="position-sticky pt-3">
+                        <ul class="nav flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link active" href="#" data-page="dashboard">
+                                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" data-page="booking">
+                                    <i class="fas fa-calendar-plus"></i> Booking Baru
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" data-page="history">
+                                    <i class="fas fa-history"></i> Riwayat
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" data-page="services">
+                                    <i class="fas fa-concierge-bell"></i> Layanan
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                    <!-- Dashboard Page -->
+                    <div id="dashboard-page" class="page-content">
+                        <h2 class="page-title">Dashboard</h2>
+                        
+                        <div class="row">
+                            <div class="col-xl-3 col-md-6 mb-4">
+                                <div class="card dashboard-card border-left-primary shadow h-100 py-2">
+                                    <div class="card-body">
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col mr-2">
+                                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                                    Pemesanan Hari Ini</div>
+                                                <div class="h5 mb-0 font-weight-bold text-gray-800" id="today-bookings">5</div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <i class="fas fa-calendar-day fa-2x text-gray-300"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-xl-3 col-md-6 mb-4">
+                                <div class="card dashboard-card border-left-success shadow h-100 py-2">
+                                    <div class="card-body">
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col mr-2">
+                                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                                    Pemesanan Bulan Ini</div>
+                                                <div class="h5 mb-0 font-weight-bold text-gray-800" id="month-bookings">42</div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <i class="fas fa-calendar-alt fa-2x text-gray-300"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-xl-3 col-md-6 mb-4">
+                                <div class="card dashboard-card border-left-info shadow h-100 py-2">
+                                    <div class="card-body">
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col mr-2">
+                                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                                    Pendapatan Bulan Ini</div>
+                                                <div class="h5 mb-0 font-weight-bold text-gray-800" id="month-revenue">Rp 8.750.000</div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-xl-3 col-md-6 mb-4">
+                                <div class="card dashboard-card border-left-warning shadow h-100 py-2">
+                                    <div class="card-body">
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col mr-2">
+                                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                                    Pemesanan Tertunda</div>
+                                                <div class="h5 mb-0 font-weight-bold text-gray-800" id="pending-bookings">3</div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <i class="fas fa-clock fa-2x text-gray-300"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">Pemesanan Terbaru</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover">
+                                                <thead>
+                                                    <tr>
+                                                        <th>ID</th>
+                                                        <th>Nama</th>
+                                                        <th>Layanan</th>
+                                                        <th>Tanggal</th>
+                                                        <th>Waktu</th>
+                                                        <th>Status</th>
+                                                        <th>Aksi</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="recent-bookings-table">
+                                                    <!-- Data akan diisi oleh JavaScript -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Booking Page -->
+                    <div id="booking-page" class="page-content hidden">
+                        <h2 class="page-title">Booking Baru</h2>
+                        
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">Form Pemesanan</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <form id="booking-form">
+                                            <div class="row mb-3">
+                                                <div class="col-md-6">
+                                                    <label for="customer-name" class="form-label">Nama Pelanggan</label>
+                                                    <input type="text" class="form-control" id="customer-name" required>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label for="customer-phone" class="form-label">No. Telepon</label>
+                                                    <input type="text" class="form-control" id="customer-phone" required>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="row mb-3">
+                                                <div class="col-md-6">
+                                                    <label for="booking-date" class="form-label">Tanggal</label>
+                                                    <input type="date" class="form-control" id="booking-date" required>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label for="booking-time" class="form-label">Waktu</label>
+                                                    <select class="form-control" id="booking-time" required>
+                                                        <option value="">Pilih Waktu</option>
+                                                        <option value="09:00">09:00</option>
+                                                        <option value="10:00">10:00</option>
+                                                        <option value="11:00">11:00</option>
+                                                        <option value="13:00">13:00</option>
+                                                        <option value="14:00">14:00</option>
+                                                        <option value="15:00">15:00</option>
+                                                        <option value="16:00">16:00</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <label class="form-label">Pilih Layanan</label>
+                                                <div id="services-checkboxes">
+                                                    <!-- Services akan diisi oleh JavaScript -->
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <label for="notes" class="form-label">Catatan (Opsional)</label>
+                                                <textarea class="form-control" id="notes" rows="3"></textarea>
+                                            </div>
+                                            
+                                            <button type="submit" class="btn btn-primary">Buat Pemesanan</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">Ringkasan</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="booking-summary">
+                                            <p class="text-muted">Pilih layanan untuk melihat ringkasan</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- History Page -->
+                    <div id="history-page" class="page-content hidden">
+                        <h2 class="page-title">Riwayat Pemesanan</h2>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h5 class="card-title mb-0">Semua Pemesanan</h5>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" placeholder="Cari pemesanan..." id="search-history">
+                                            <button class="btn btn-outline-secondary" type="button" id="search-btn">
+                                                <i class="fas fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Nama</th>
+                                                <th>Layanan</th>
+                                                <th>Tanggal</th>
+                                                <th>Waktu</th>
+                                                <th>Total</th>
+                                                <th>Status</th>
+                                                <th>Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="history-table">
+                                            <!-- Data akan diisi oleh JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Services Page -->
+                    <div id="services-page" class="page-content hidden">
+                        <h2 class="page-title">Manajemen Layanan</h2>
+                        
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <button class="btn btn-primary" id="add-service-btn">
+                                    <i class="fas fa-plus me-2"></i>Tambah Layanan
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="row" id="services-list">
+                            <!-- Services akan diisi oleh JavaScript -->
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal fade" id="editBookingModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Pemesanan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="edit-booking-form">
+                        <input type="hidden" id="edit-booking-id">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="edit-customer-name" class="form-label">Nama Pelanggan</label>
+                                <input type="text" class="form-control" id="edit-customer-name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit-customer-phone" class="form-label">No. Telepon</label>
+                                <input type="text" class="form-control" id="edit-customer-phone" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="edit-booking-date" class="form-label">Tanggal</label>
+                                <input type="date" class="form-control" id="edit-booking-date" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit-booking-time" class="form-label">Waktu</label>
+                                <select class="form-control" id="edit-booking-time" required>
+                                    <option value="">Pilih Waktu</option>
+                                    <option value="09:00">09:00</option>
+                                    <option value="10:00">10:00</option>
+                                    <option value="11:00">11:00</option>
+                                    <option value="13:00">13:00</option>
+                                    <option value="14:00">14:00</option>
+                                    <option value="15:00">15:00</option>
+                                    <option value="16:00">16:00</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Pilih Layanan</label>
+                            <div id="edit-services-checkboxes">
+                                <!-- Services akan diisi oleh JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="edit-notes" class="form-label">Catatan (Opsional)</label>
+                            <textarea class="form-control" id="edit-notes" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="edit-status" class="form-label">Status</label>
+                            <select class="form-control" id="edit-status" required>
+                                <option value="pending">Pending</option>
+                                <option value="confirmed">Dikonfirmasi</option>
+                                <option value="completed">Selesai</option>
+                                <option value="cancelled">Dibatalkan</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" id="save-edit-booking">Simpan Perubahan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="serviceModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="service-modal-title">Tambah Layanan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="service-form">
+                        <input type="hidden" id="service-id">
+                        <div class="mb-3">
+                            <label for="service-name" class="form-label">Nama Layanan</label>
+                            <input type="text" class="form-control" id="service-name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="service-description" class="form-label">Deskripsi</label>
+                            <textarea class="form-control" id="service-description" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="service-price" class="form-label">Harga (Rp)</label>
+                            <input type="number" class="form-control" id="service-price" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="service-duration" class="form-label">Durasi (menit)</label>
+                            <input type="number" class="form-control" id="service-duration" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" id="save-service">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Konfirmasi Hapus</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Apakah Anda yakin ingin menghapus item ini?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-danger" id="confirm-delete">Hapus</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Data contoh untuk aplikasi
+        let services = [
+            { id: 1, name: "Potong Rambut", description: "Potong dan styling rambut", price: 50000, duration: 30 },
+            { id: 2, name: "Creambath", description: "Perawatan rambut dengan cream", price: 80000, duration: 45 },
+            { id: 3, name: "Facial", description: "Perawatan wajah lengkap", price: 120000, duration: 60 },
+            { id: 4, name: "Manicure", description: "Perawatan kuku tangan", price: 60000, duration: 40 },
+            { id: 5, name: "Pedicure", description: "Perawatan kuku kaki", price: 70000, duration: 45 }
+        ];
+
+        let bookings = [
+            { 
+                id: 1, 
+                customerName: "Sari Dewi", 
+                customerPhone: "081234567890", 
+                date: "2023-05-15", 
+                time: "10:00", 
+                services: [1, 2], 
+                notes: "Minta rambut layer", 
+                status: "completed", 
+                total: 130000 
+            },
+            { 
+                id: 2, 
+                customerName: "Budi Santoso", 
+                customerPhone: "081298765432", 
+                date: "2023-05-16", 
+                time: "14:00", 
+                services: [1], 
+                notes: "", 
+                status: "confirmed", 
+                total: 50000 
+            },
+            { 
+                id: 3, 
+                customerName: "Maya Indah", 
+                customerPhone: "081112223334", 
+                date: "2023-05-17", 
+                time: "11:00", 
+                services: [3, 4], 
+                notes: "Kulit sensitif", 
+                status: "pending", 
+                total: 180000 
+            },
+            { 
+                id: 4, 
+                customerName: "Rina Handayani", 
+                customerPhone: "081556677889", 
+                date: "2023-05-18", 
+                time: "13:00", 
+                services: [2, 5], 
+                notes: "", 
+                status: "pending", 
+                total: 150000 
+            }
+        ];
+
+        // Variabel global
+        let currentPage = 'dashboard';
+        let itemToDelete = null;
+        let deleteType = null;
+
+        // Inisialisasi aplikasi
+        document.addEventListener('DOMContentLoaded', function() {
+            // Event listener untuk login
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                if (username === 'admin' && password === 'password') {
+                    document.getElementById('login-page').classList.add('hidden');
+                    document.getElementById('main-app').classList.remove('hidden');
+                    loadDashboard();
+                } else {
+                    alert('Username atau password salah!');
+                }
+            });
+            
+            // Event listener untuk logout
+            document.getElementById('logout-btn').addEventListener('click', function() {
+                document.getElementById('main-app').classList.add('hidden');
+                document.getElementById('login-page').classList.remove('hidden');
+                document.getElementById('login-form').reset();
+            });
+            
+            // Event listener untuk navigasi sidebar
+            document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Update active link
+                    document.querySelectorAll('.sidebar .nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show selected page
+                    const page = this.getAttribute('data-page');
+                    showPage(page);
+                });
+            });
+            
+            // Event listener untuk form booking
+            document.getElementById('booking-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                createBooking();
+            });
+            
+            // Event listener untuk pencarian riwayat
+            document.getElementById('search-btn').addEventListener('click', searchHistory);
+            document.getElementById('search-history').addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    searchHistory();
+                }
+            });
+            
+            // Event listener untuk tombol tambah layanan
+            document.getElementById('add-service-btn').addEventListener('click', function() {
+                openServiceModal();
+            });
+            
+            // Event listener untuk simpan layanan
+            document.getElementById('save-service').addEventListener('click', saveService);
+            
+            // Event listener untuk simpan edit booking
+            document.getElementById('save-edit-booking').addEventListener('click', saveEditBooking);
+            
+            // Event listener untuk konfirmasi hapus
+            document.getElementById('confirm-delete').addEventListener('click', confirmDelete);
+            
+            // Inisialisasi data
+            renderServicesCheckboxes();
+            renderServicesList();
+            updateBookingSummary();
+            
+            // Set tanggal default untuk form booking ke hari ini
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('booking-date').value = today;
+            document.getElementById('edit-booking-date').value = today;
+        });
+
+        // Fungsi untuk menampilkan halaman yang dipilih
+        function showPage(page) {
+            // Sembunyikan semua halaman
+            document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+            
+            // Tampilkan halaman yang dipilih
+            document.getElementById(`${page}-page`).classList.remove('hidden');
+            currentPage = page;
+            
+            // Muat data halaman yang sesuai
+            if (page === 'dashboard') {
+                loadDashboard();
+            } else if (page === 'history') {
+                loadHistory();
+            } else if (page === 'services') {
+                renderServicesList();
+            }
+        }
+
+        // Fungsi untuk memuat dashboard
+        function loadDashboard() {
+            // Hitung statistik
+            const today = new Date().toISOString().split('T')[0];
+            const todayBookings = bookings.filter(b => b.date === today).length;
+            const monthBookings = bookings.filter(b => b.date.startsWith('2023-05')).length;
+            const pendingBookings = bookings.filter(b => b.status === 'pending').length;
+            
+            const monthRevenue = bookings
+                .filter(b => b.date.startsWith('2023-05') && (b.status === 'completed' || b.status === 'confirmed'))
+                .reduce((sum, b) => sum + b.total, 0);
+            
+            // Update statistik
+            document.getElementById('today-bookings').textContent = todayBookings;
+            document.getElementById('month-bookings').textContent = monthBookings;
+            document.getElementById('pending-bookings').textContent = pendingBookings;
+            document.getElementById('month-revenue').textContent = `Rp ${monthRevenue.toLocaleString('id-ID')}`;
+            
+            // Tampilkan pemesanan terbaru
+            renderRecentBookings();
+        }
+
+        // Fungsi untuk merender pemesanan terbaru
+        function renderRecentBookings() {
+            const tableBody = document.getElementById('recent-bookings-table');
+            tableBody.innerHTML = '';
+            
+            // Urutkan berdasarkan tanggal terbaru dan ambil 5 teratas
+            const sortedBookings = [...bookings].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+            
+            sortedBookings.forEach(booking => {
+                const serviceNames = booking.services.map(id => {
+                    const service = services.find(s => s.id === id);
+                    return service ? service.name : 'Layanan tidak ditemukan';
+                }).join(', ');
+                
+                const statusBadge = getStatusBadge(booking.status);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${booking.id}</td>
+                    <td>${booking.customerName}</td>
+                    <td>${serviceNames}</td>
+                    <td>${formatDate(booking.date)}</td>
+                    <td>${booking.time}</td>
+                    <td>${statusBadge}</td>
+                    <td class="table-actions">
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="editBooking(${booking.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteBooking(${booking.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Fungsi untuk memuat riwayat
+        function loadHistory() {
+            renderHistoryTable();
+        }
+
+        // Fungsi untuk merender tabel riwayat
+        function renderHistoryTable(filteredBookings = null) {
+            const tableBody = document.getElementById('history-table');
+            tableBody.innerHTML = '';
+            
+            const bookingsToShow = filteredBookings || bookings;
+            
+            bookingsToShow.forEach(booking => {
+                const serviceNames = booking.services.map(id => {
+                    const service = services.find(s => s.id === id);
+                    return service ? service.name : 'Layanan tidak ditemukan';
+                }).join(', ');
+                
+                const statusBadge = getStatusBadge(booking.status);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${booking.id}</td>
+                    <td>${booking.customerName}</td>
+                    <td>${serviceNames}</td>
+                    <td>${formatDate(booking.date)}</td>
+                    <td>${booking.time}</td>
+                    <td>Rp ${booking.total.toLocaleString('id-ID')}</td>
+                    <td>${statusBadge}</td>
+                    <td class="table-actions">
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="editBooking(${booking.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteBooking(${booking.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Fungsi untuk mencari riwayat
+        function searchHistory() {
+            const searchTerm = document.getElementById('search-history').value.toLowerCase();
+            
+            if (searchTerm.trim() === '') {
+                renderHistoryTable();
+                return;
+            }
+            
+            const filteredBookings = bookings.filter(booking => 
+                booking.customerName.toLowerCase().includes(searchTerm) ||
+                booking.id.toString().includes(searchTerm)
+            );
+            
+            renderHistoryTable(filteredBookings);
+        }
+
+        // Fungsi untuk membuat booking baru
+        function createBooking() {
+            const customerName = document.getElementById('customer-name').value;
+            const customerPhone = document.getElementById('customer-phone').value;
+            const date = document.getElementById('booking-date').value;
+            const time = document.getElementById('booking-time').value;
+            const notes = document.getElementById('notes').value;
+            
+            // Dapatkan layanan yang dipilih
+            const selectedServices = [];
+            document.querySelectorAll('#services-checkboxes input:checked').forEach(checkbox => {
+                selectedServices.push(parseInt(checkbox.value));
+            });
+            
+            if (selectedServices.length === 0) {
+                alert('Pilih setidaknya satu layanan!');
+                return;
+            }
+            
+            // Hitung total harga
+            const total = selectedServices.reduce((sum, serviceId) => {
+                const service = services.find(s => s.id === serviceId);
+                return sum + (service ? service.price : 0);
+            }, 0);
+            
+            // Buat ID baru
+            const newId = bookings.length > 0 ? Math.max(...bookings.map(b => b.id)) + 1 : 1;
+            
+            // Tambahkan booking baru
+            const newBooking = {
+                id: newId,
+                customerName,
+                customerPhone,
+                date,
+                time,
+                services: selectedServices,
+                notes,
+                status: 'pending',
+                total
+            };
+            
+            bookings.push(newBooking);
+            
+            // Reset form
+            document.getElementById('booking-form').reset();
+            document.getElementById('booking-date').value = new Date().toISOString().split('T')[0];
+            document.querySelectorAll('#services-checkboxes input:checked').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            updateBookingSummary();
+            
+            alert('Pemesanan berhasil dibuat!');
+            
+            // Jika di halaman dashboard, refresh data
+            if (currentPage === 'dashboard') {
+                loadDashboard();
+            }
+        }
+
+        // Fungsi untuk merender checkbox layanan
+        function renderServicesCheckboxes() {
+            const container = document.getElementById('services-checkboxes');
+            container.innerHTML = '';
+            
+            services.forEach(service => {
+                const div = document.createElement('div');
+                div.className = 'form-check mb-2';
+                div.innerHTML = `
+                    <input class="form-check-input service-checkbox" type="checkbox" value="${service.id}" id="service-${service.id}">
+                    <label class="form-check-label" for="service-${service.id}">
+                        ${service.name} - Rp ${service.price.toLocaleString('id-ID')} (${service.duration} menit)
+                    </label>
+                `;
+                container.appendChild(div);
+            });
+            
+            // Tambah event listener untuk update ringkasan
+            document.querySelectorAll('.service-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', updateBookingSummary);
+            });
+        }
+
+        // Fungsi untuk update ringkasan booking
+        function updateBookingSummary() {
+            const summaryContainer = document.getElementById('booking-summary');
+            const selectedServices = [];
+            let totalPrice = 0;
+            let totalDuration = 0;
+            
+            document.querySelectorAll('#services-checkboxes input:checked').forEach(checkbox => {
+                const serviceId = parseInt(checkbox.value);
+                const service = services.find(s => s.id === serviceId);
+                
+                if (service) {
+                    selectedServices.push(service);
+                    totalPrice += service.price;
+                    totalDuration += service.duration;
+                }
+            });
+            
+            if (selectedServices.length === 0) {
+                summaryContainer.innerHTML = '<p class="text-muted">Pilih layanan untuk melihat ringkasan</p>';
+                return;
+            }
+            
+            let html = '<h6>Layanan yang dipilih:</h6>';
+            selectedServices.forEach(service => {
+                html += `<div class="d-flex justify-content-between border-bottom py-1">
+                            <span>${service.name}</span>
+                            <span>Rp ${service.price.toLocaleString('id-ID')}</span>
+                        </div>`;
+            });
+            
+            html += `<div class="d-flex justify-content-between mt-2 fw-bold">
+                        <span>Total:</span>
+                        <span>Rp ${totalPrice.toLocaleString('id-ID')}</span>
+                    </div>`;
+            html += `<div class="text-muted small mt-1">Perkiraan waktu: ${totalDuration} menit</div>`;
+            
+            summaryContainer.innerHTML = html;
+        }
+
+        // Fungsi untuk merender daftar layanan
+        function renderServicesList() {
+            const container = document.getElementById('services-list');
+            container.innerHTML = '';
+            
+            services.forEach(service => {
+                const col = document.createElement('div');
+                col.className = 'col-md-6 col-lg-4 mb-4';
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">${service.name}</h5>
+                            <p class="card-text text-muted">${service.description}</p>
+                            <div class="mb-2">
+                                <span class="badge bg-primary">Rp ${service.price.toLocaleString('id-ID')}</span>
+                                <span class="badge bg-secondary">${service.duration} menit</span>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <button class="btn btn-sm btn-outline-primary me-2" onclick="openServiceModal(${service.id})">
+                                <i class="fas fa-edit me-1"></i>Edit
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteService(${service.id})">
+                                <i class="fas fa-trash me-1"></i>Hapus
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(col);
+            });
+        }
+
+        // Fungsi untuk mengedit booking
+        function editBooking(id) {
+            const booking = bookings.find(b => b.id === id);
+            if (!booking) return;
+            
+            // Isi form edit
+            document.getElementById('edit-booking-id').value = booking.id;
+            document.getElementById('edit-customer-name').value = booking.customerName;
+            document.getElementById('edit-customer-phone').value = booking.customerPhone;
+            document.getElementById('edit-booking-date').value = booking.date;
+            document.getElementById('edit-booking-time').value = booking.time;
+            document.getElementById('edit-notes').value = booking.notes || '';
+            document.getElementById('edit-status').value = booking.status;
+            
+            // Render checkbox layanan untuk form edit
+            const editServicesContainer = document.getElementById('edit-services-checkboxes');
+            editServicesContainer.innerHTML = '';
+            
+            services.forEach(service => {
+                const isChecked = booking.services.includes(service.id);
+                const div = document.createElement('div');
+                div.className = 'form-check';
+                div.innerHTML = `
+                    <input class="form-check-input" type="checkbox" value="${service.id}" id="edit-service-${service.id}" ${isChecked ? 'checked' : ''}>
+                    <label class="form-check-label" for="edit-service-${service.id}">
+                        ${service.name} - Rp ${service.price.toLocaleString('id-ID')} (${service.duration} menit)
+                    </label>
+                `;
+                editServicesContainer.appendChild(div);
+            });
+            
+            // Tampilkan modal edit
+            const editModal = new bootstrap.Modal(document.getElementById('editBookingModal'));
+            editModal.show();
+        }
+
+        // Fungsi untuk menyimpan perubahan booking
+        function saveEditBooking() {
+            const id = parseInt(document.getElementById('edit-booking-id').value);
+            const customerName = document.getElementById('edit-customer-name').value;
+            const customerPhone = document.getElementById('edit-customer-phone').value;
+            const date = document.getElementById('edit-booking-date').value;
+            const time = document.getElementById('edit-booking-time').value;
+            const notes = document.getElementById('edit-notes').value;
+            const status = document.getElementById('edit-status').value;
+            
+            // Dapatkan layanan yang dipilih
+            const selectedServices = [];
+            document.querySelectorAll('#edit-services-checkboxes input:checked').forEach(checkbox => {
+                selectedServices.push(parseInt(checkbox.value));
+            });
+            
+            if (selectedServices.length === 0) {
+                alert('Pilih setidaknya satu layanan!');
+                return;
+            }
+            
+            // Hitung total harga baru
+            const total = selectedServices.reduce((sum, serviceId) => {
+                const service = services.find(s => s.id === serviceId);
+                return sum + (service ? service.price : 0);
+            }, 0);
+            
+            // Update booking
+            const bookingIndex = bookings.findIndex(b => b.id === id);
+            if (bookingIndex !== -1) {
+                bookings[bookingIndex] = {
+                    ...bookings[bookingIndex],
+                    customerName,
+                    customerPhone,
+                    date,
+                    time,
+                    services: selectedServices,
+                    notes,
+                    status,
+                    total
+                };
+                
+                // Tutup modal
+                const editModal = bootstrap.Modal.getInstance(document.getElementById('editBookingModal'));
+                editModal.hide();
+                
+                alert('Perubahan berhasil disimpan!');
+                
+                // Refresh data yang ditampilkan
+                if (currentPage === 'dashboard') {
+                    loadDashboard();
+                } else if (currentPage === 'history') {
+                    loadHistory();
+                }
+            }
+        }
+
+        // Fungsi untuk menghapus booking
+        function deleteBooking(id) {
+            itemToDelete = id;
+            deleteType = 'booking';
+            
+            const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            deleteModal.show();
+        }
+
+        // Fungsi untuk menghapus layanan
+        function deleteService(id) {
+            itemToDelete = id;
+            deleteType = 'service';
+            
+            const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            deleteModal.show();
+        }
+
+        // Fungsi untuk konfirmasi penghapusan
+        function confirmDelete() {
+            if (deleteType === 'booking') {
+                // Hapus booking
+                bookings = bookings.filter(b => b.id !== itemToDelete);
+                alert('Pemesanan berhasil dihapus!');
+                
+                // Refresh data
+                if (currentPage === 'dashboard') {
+                    loadDashboard();
+                } else if (currentPage === 'history') {
+                    loadHistory();
+                }
+            } else if (deleteType === 'service') {
+                // Hapus layanan
+                services = services.filter(s => s.id !== itemToDelete);
+                alert('Layanan berhasil dihapus!');
+                
+                // Refresh tampilan layanan
+                renderServicesList();
+                renderServicesCheckboxes();
+            }
+            
+            // Tutup modal
+            const deleteModal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+            deleteModal.hide();
+            
+            // Reset variabel
+            itemToDelete = null;
+            deleteType = null;
+        }
+
+        // Fungsi untuk membuka modal tambah/edit layanan
+        function openServiceModal(serviceId = null) {
+            const modalTitle = document.getElementById('service-modal-title');
+            const form = document.getElementById('service-form');
+            
+            if (serviceId) {
+                // Edit mode
+                modalTitle.textContent = 'Edit Layanan';
+                const service = services.find(s => s.id === serviceId);
+                
+                if (service) {
+                    document.getElementById('service-id').value = service.id;
+                    document.getElementById('service-name').value = service.name;
+                    document.getElementById('service-description').value = service.description;
+                    document.getElementById('service-price').value = service.price;
+                    document.getElementById('service-duration').value = service.duration;
+                }
+            } else {
+                // Tambah mode
+                modalTitle.textContent = 'Tambah Layanan';
+                form.reset();
+                document.getElementById('service-id').value = '';
+            }
+            
+            const serviceModal = new bootstrap.Modal(document.getElementById('serviceModal'));
+            serviceModal.show();
+        }
+
+        // Fungsi untuk menyimpan layanan
+        function saveService() {
+            const id = document.getElementById('service-id').value;
+            const name = document.getElementById('service-name').value;
+            const description = document.getElementById('service-description').value;
+            const price = parseInt(document.getElementById('service-price').value);
+            const duration = parseInt(document.getElementById('service-duration').value);
+            
+            if (!name || !price || !duration) {
+                alert('Harap isi semua field yang wajib!');
+                return;
+            }
+            
+            if (id) {
+                // Edit layanan yang sudah ada
+                const serviceIndex = services.findIndex(s => s.id === parseInt(id));
+                if (serviceIndex !== -1) {
+                    services[serviceIndex] = {
+                        id: parseInt(id),
+                        name,
+                        description,
+                        price,
+                        duration
+                    };
+                }
+            } else {
+                // Tambah layanan baru
+                const newId = services.length > 0 ? Math.max(...services.map(s => s.id)) + 1 : 1;
+                services.push({
+                    id: newId,
+                    name,
+                    description,
+                    price,
+                    duration
+                });
+            }
+            
+            // Tutup modal
+            const serviceModal = bootstrap.Modal.getInstance(document.getElementById('serviceModal'));
+            serviceModal.hide();
+            
+            alert('Layanan berhasil disimpan!');
+            
+            // Refresh tampilan
+            renderServicesList();
+            renderServicesCheckboxes();
+        }
+
+        // Fungsi untuk mendapatkan badge status
+        function getStatusBadge(status) {
+            const statusMap = {
+                'pending': { class: 'bg-warning', text: 'Pending' },
+                'confirmed': { class: 'bg-info', text: 'Dikonfirmasi' },
+                'completed': { class: 'bg-success', text: 'Selesai' },
+                'cancelled': { class: 'bg-danger', text: 'Dibatalkan' }
+            };
+            
+            const statusInfo = statusMap[status] || { class: 'bg-secondary', text: 'Tidak Diketahui' };
+            return `<span class="badge ${statusInfo.class} badge-status">${statusInfo.text}</span>`;
+        }
+
+        // Fungsi untuk memformat tanggal
+        function formatDate(dateString) {
+            const options = { day: '2-digit', month: '2-digit', year: 'numeric' };
+            return new Date(dateString).toLocaleDateString('id-ID', options);
+        }
+    </script>
+</body>
+</html>
